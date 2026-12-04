@@ -106,6 +106,17 @@ npm start
 
 Open your browser to: **`http://localhost:3000`**
 
+### Run with Docker
+```sh
+# Build the image
+docker build -t aegis-7 .
+
+# Run the app and persist its database and uploaded data
+docker run --name aegis-7 --rm -p 3000:3000 -v aegis7-data:/app/data aegis-7
+```
+
+Open **`http://localhost:3000`**. The image includes a health check at `/api/health`; the named `aegis7-data` volume preserves SQLite data, evidence, and experiment files between runs.
+
 ---
 
 ## 6. Verification & Automated Test Suite
