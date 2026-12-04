@@ -111,14 +111,18 @@ describe('AEGIS-7 Phase L: Premium Aerospace Website Suite', () => {
     assert.ok(res.body.includes('Top 2% Scientist'));
   });
 
-  it('5. GET /future returns 200 OK and outlines 5-phase roadmap including NAIC ambition', async () => {
+  it('5. GET /future returns 200 OK and outlines the two-phase roadmap including NAIC ambition', async () => {
     const res = await requestGet('/future');
     assert.strictEqual(res.status, 200);
     assert.ok(res.body.includes('From Academic Research'));
     assert.ok(res.body.includes('Research &amp; Development') || res.body.includes('Research & Development'));
-    assert.ok(res.body.includes('Hardware Integration'));
-    assert.ok(res.body.includes('Controlled Validation'));
-    assert.ok(res.body.includes('Product Development'));
+    assert.ok(res.body.includes('<div class="roadmap-marker">01</div>'));
+    assert.ok(res.body.includes('<div class="roadmap-marker">02</div>'));
+    assert.strictEqual((res.body.match(/class="roadmap-phase"/g) || []).length, 2);
+    assert.ok(!res.body.includes('Hardware Integration'));
+    assert.ok(!res.body.includes('Controlled Validation'));
+    assert.ok(!res.body.includes('Product Development'));
+    assert.ok(res.body.includes('Incubation &amp; Industry Collaboration'));
     assert.ok(res.body.includes('National Aerospace Incubation Centre') || res.body.includes('NAIC'));
   });
 
