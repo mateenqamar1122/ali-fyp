@@ -124,6 +124,29 @@ describe('AEGIS-7 Phase B: Core Simulation, Kinematics & Relational DB Suite', (
     assert.ok(telem.speedMps > 0, 'Speed must be positive while traveling to manual destination');
   });
 
+  it('4a. Re-arms manual navigation after a terminal mission state', () => {
+    const { StateMachine, STATES } = require('../backend/simulation/stateMachine');
+    const MissionEngine = require('../backend/simulation/missionEngine');
+    const TelemetryEngine = require('../backend/simulation/telemetryEngine');
+
+    for (const terminalState of [STATES.MISSION_COMPLETE, STATES.MISSION_TERMINATED]) {
+      const manualStateMachine = new StateMachine(terminalState);
+      const manualEngine = new TelemetryEngine(manualStateMachine, new MissionEngine());
+      const startLat = manualEngine.telemetry.position.lat;
+
+      manualEngine.setManualDestination(
+        startLat + 0.003,
+        manualEngine.telemetry.position.lon + 0.003,
+        45.0
+      );
+      manualEngine.tick();
+
+      assert.strictEqual(manualStateMachine.getState(), STATES.MANUAL_CONTROL);
+      assert.ok(manualEngine.telemetry.speedMps > 0, `Manual navigation must resume from ${terminalState}`);
+      assert.notStrictEqual(manualEngine.telemetry.position.lat, startLat, 'Drone should move toward the new destination');
+    }
+  });
+
   it('5. Dynamically scales flight speed with speed multiplier (0.5x to 5.0x)', () => {
     telemetryEngine.setFlightMode('AUTO_PATROL');
     telemetryEngine.setSpeedMultiplier(0.5);

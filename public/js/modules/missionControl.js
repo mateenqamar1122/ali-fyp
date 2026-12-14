@@ -500,6 +500,7 @@ class MissionControlModule {
    */
   setManualDestination(dest) {
     this.manualDestination = dest;
+    this.updateFlightModeUI('MANUAL_CONTROL');
     const coordsEl = document.getElementById('mc-manual-dest-coords');
     if (coordsEl && dest) {
       coordsEl.textContent = `${dest.lat.toFixed(4)}° N, ${dest.lon.toFixed(4)}° E`;

@@ -320,18 +320,21 @@ class TelemetryEngine extends EventEmitter {
     this.telemetry.manualDestination = this.manualDestination;
 
     if (this.stateMachine) {
-      const curState = this.stateMachine.getState();
-      if (curState === STATES.IDLE) {
+      let curState = this.stateMachine.getState();
+      if (
+        curState === STATES.IDLE ||
+        curState === STATES.MISSION_COMPLETE ||
+        curState === STATES.MISSION_TERMINATED
+      ) {
         this.stateMachine.transitionTo(STATES.READY, 'Arming before manual transit');
-        if (this.stateMachine.canTransitionTo('MANUAL_CONTROL')) {
-          this.stateMachine.transitionTo('MANUAL_CONTROL', `Navigating to ${lat.toFixed(4)}, ${lon.toFixed(4)}`);
-        }
-      } else if (curState === STATES.READY) {
-        if (this.stateMachine.canTransitionTo('MANUAL_CONTROL')) {
-          this.stateMachine.transitionTo('MANUAL_CONTROL', `Navigating to ${lat.toFixed(4)}, ${lon.toFixed(4)}`);
-        }
-      } else if (this.stateMachine.canTransitionTo('MANUAL_CONTROL')) {
-        this.stateMachine.transitionTo('MANUAL_CONTROL', `Re-targeting manual destination: ${lat.toFixed(4)}, ${lon.toFixed(4)}`);
+        curState = this.stateMachine.getState();
+      }
+
+      if (this.stateMachine.canTransitionTo(STATES.MANUAL_CONTROL)) {
+        const reason = curState === STATES.MANUAL_CONTROL
+          ? `Re-targeting manual destination: ${lat.toFixed(4)}, ${lon.toFixed(4)}`
+          : `Navigating to ${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+        this.stateMachine.transitionTo(STATES.MANUAL_CONTROL, reason);
       }
     }
 
